@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>車内音声ブラウザ APK配布</title>
+<style>
+  body { font-family: sans-serif; max-width: 640px; margin: 2em auto; padding: 0 1em; line-height: 1.8; }
+  .btn { display: block; background: #16a34a; color: #fff; text-decoration: none; text-align: center;
+         padding: 1em; border-radius: 12px; font-size: 1.2em; margin: 1.5em 0; }
+  .note { color: #555; font-size: 0.9em; }
+  h2 { margin-top: 1.8em; }
+</style>
+</head>
+<body>
+<h1>車内音声ブラウザ</h1>
+<p>スマホの中の音声ファイルを、車の Android Auto 画面から選んで聴くアプリ。
+メディアカテゴリのアプリなので、Google Play を通さずに実車で動く。</p>
+
+<a class="btn" href="audio-browser-debug.apk">APK をダウンロード（v0.1）</a>
+
+<h2>1. インストール</h2>
+<ol>
+  <li>このページを Pixel 7 の Chrome で開き、上のボタンで APK をダウンロードする。</li>
+  <li>ダウンロード通知から APK を開いてインストールする。
+      「提供元不明のアプリ」を求められたら Chrome に許可を与える。</li>
+</ol>
+
+<h2>2. 音声を読む許可を与える</h2>
+<p>ホーム画面の「車内音声ブラウザ」を開き、<b>「音声を読む許可を与える」</b>を押して許可する。
+その下に、いま何件の音声が見えているかが表示される。<b>ここが0件だと車でも何も出ない</b>ので、
+0件のときはスマホの Music フォルダなどに音声ファイル（mp3, m4a, wav など）を置く。</p>
+
+<h2>3. Android Auto の設定（初回のみ）</h2>
+<ol>
+  <li>設定 → アプリ → Android Auto → 「追加の設定」を開く。</li>
+  <li>最下部の<b>「バージョンと権限情報」を10回タップ</b>して開発者モードを解錠する。</li>
+  <li>右上メニュー → 開発者向け設定 → <b>「提供元不明のアプリ」を有効化</b>する。</li>
+  <li>Android Auto を<b>強制停止</b>してから、車に接続し直す。</li>
+</ol>
+
+<h2>4. 車で聴く</h2>
+<p>車の画面のアプリ一覧に「車内音声ブラウザ」が現れる。開くとスマホ内のフォルダが一覧で出るので、
+フォルダを選び、音声を選ぶと再生が始まる。走行中も使える。</p>
+
+<p class="note">ソースコード: <a href="https://github.com/qurihara/serena-audio-browser">github.com/qurihara/serena-audio-browser</a></p>
+</body>
+</html>
