@@ -33,6 +33,19 @@ git add -A && git commit -m "APK更新" && git push
 
 配布ページ: https://unryu.org/serena-audio-browser/
 
+## 検証済みの動作（2026/8/18、Android 14 エミュレータ）
+
+- MediaStore の走査でフォルダ単位に音声がまとまること
+- 車が使うのと同じ経路（`android.media.browse.MediaBrowserService`）でサービスが見つかること
+- 車と同じやり方（識別子だけを渡す）で再生を指示して、実際に音が出ること
+
+3つ目はアプリ内の自己診断機能がそのまま検証になっている。
+アプリを開くと自動で走り、結果は画面と logcat（タグ `AudioBrowserSelfTest`）の両方に出る。
+
+```bash
+adb logcat -d -s AudioBrowserSelfTest
+```
+
 ## 今後
 
 - 再生位置の記憶（長い音声を途中から再開する）
