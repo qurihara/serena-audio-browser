@@ -33,14 +33,34 @@ git add -A && git commit -m "APK更新" && git push
 
 配布ページ: https://unryu.org/serena-audio-browser/
 
+## 実車で分かったこと（2026/8/19）
+
+車の画面にアプリは出て、選んだ音声の再生も始まり、再生位置も進むのに、**音が出なかった**。
+
+原因は、再生機が**音声の焦点（オーディオフォーカス）を要求していなかった**こと。
+`ExoPlayer.Builder` は既定では焦点を扱わないため、
+車は音の経路を自分のスピーカーに切り替えず、再生だけが空回りする。
+
+```kotlin
+ExoPlayer.Builder(this)
+    .setAudioAttributes(audioAttributes, /* handleAudioFocus= */ true)  // ここが要る
+    .setHandleAudioBecomingNoisy(true)
+    .build()
+```
+
+**エミュレータではこの不具合は見つけられない。**
+再生が動いているかの判定に使う `isPlaying` は、音が実際に出ていなくても真になる。
+つまり「位置は進むが無音」という状態を、エミュレータは正常と報告してしまう。
+音が本当に出ているかは実車（または実機＋スピーカー）でしか確かめられない。
+
 ## 検証済みの動作（2026/8/18、Android 14 エミュレータ）
 
 - MediaStore の走査でフォルダ単位に音声がまとまること
 - 車が使うのと同じ経路（`android.media.browse.MediaBrowserService`）でサービスが見つかること
-- 車と同じやり方（識別子だけを渡す）で再生を指示して、実際に音が出ること
+- 車と同じやり方（識別子だけを渡す）で再生を指示すると、再生機が動き出すこと
+  （ただし上記のとおり、音が出ているかまでは分からない）
 
-3つ目はアプリ内の自己診断機能がそのまま検証になっている。
-アプリを開くと自動で走り、結果は画面と logcat（タグ `AudioBrowserSelfTest`）の両方に出る。
+自己診断はアプリを開くと自動で走り、結果は画面と logcat（タグ `AudioBrowserSelfTest`）の両方に出る。
 
 ```bash
 adb logcat -d -s AudioBrowserSelfTest

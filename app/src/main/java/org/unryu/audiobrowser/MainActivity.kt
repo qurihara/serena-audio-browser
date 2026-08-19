@@ -2,6 +2,8 @@ package org.unryu.audiobrowser
 
 import android.Manifest
 import android.content.pm.PackageManager
+import android.media.AudioDeviceInfo
+import android.media.AudioManager
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -200,8 +202,48 @@ class MainActivity : AppCompatActivity() {
             }
             val sounding = browser.isPlaying
             browser.stop()
-            "試し再生: 「${track.mediaMetadata.title}」は$state。" +
-                if (sounding) "音が出ている。ここまで確認できれば車でも鳴る。" else "音が出ていない。"
+            buildString {
+                append("試し再生: 「${track.mediaMetadata.title}」は$state。")
+                append(if (sounding) "再生は動いている。\n" else "再生が動いていない。\n")
+                append(audioRouteReport())
+            }
         }
+    }
+
+    /**
+     * 音がどこから出ようとしているかと、音量を書き出す。
+     * 車の中でこれを見れば、再生は進むのに聞こえないときの原因を切り分けられる。
+     */
+    private fun audioRouteReport(): String {
+        val audioManager = getSystemService(AUDIO_SERVICE) as AudioManager
+        val volume = audioManager.getStreamVolume(AudioManager.STREAM_MUSIC)
+        val maxVolume = audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
+        val devices = audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
+            .map { deviceName(it.type) }
+            .distinct()
+            .filter { it.isNotBlank() }
+        return buildString {
+            append("音の出口の候補: ${devices.joinToString("、").ifBlank { "見つからない" }}\n")
+            append("音量: $volume / $maxVolume")
+            if (volume == 0) append("（消音になっている）")
+            append("\n\n")
+            append(
+                if (devices.any { it.contains("車") || it.contains("Bluetooth") }) {
+                    "車につながっているなら、車側の音量と音の入力先の選択も確かめる。"
+                } else {
+                    "いまはスマホ本体から音が出る状態。車につないだ状態でもう一度診断すると、車が候補に現れる。"
+                }
+            )
+        }
+    }
+
+    private fun deviceName(type: Int): String = when (type) {
+        AudioDeviceInfo.TYPE_BUILTIN_SPEAKER -> "スマホ本体のスピーカー"
+        AudioDeviceInfo.TYPE_BLUETOOTH_A2DP -> "Bluetooth接続の音響機器（車を含む）"
+        AudioDeviceInfo.TYPE_BLUETOOTH_SCO -> "Bluetooth通話用の経路"
+        AudioDeviceInfo.TYPE_WIRED_HEADPHONES, AudioDeviceInfo.TYPE_WIRED_HEADSET -> "有線のイヤホン"
+        AudioDeviceInfo.TYPE_USB_DEVICE, AudioDeviceInfo.TYPE_USB_HEADSET -> "USB接続の音響機器"
+        AudioDeviceInfo.TYPE_BUS -> "車の音響系統"
+        else -> ""
     }
 }

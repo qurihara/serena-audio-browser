@@ -1,7 +1,12 @@
 package org.unryu.audiobrowser
 
 import android.os.Bundle
+import android.util.Log
+import androidx.media3.common.AudioAttributes
+import androidx.media3.common.C
 import androidx.media3.common.MediaItem
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
 import androidx.media3.common.MediaMetadata
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.LibraryResult
@@ -23,7 +28,24 @@ class AudioLibraryService : MediaLibraryService() {
     override fun onCreate() {
         super.onCreate()
         MediaRepository.scan(this)
-        val player = ExoPlayer.Builder(this).build()
+        // 音声の焦点を要求しないと、車は音の経路を自分のスピーカーに切り替えてくれない。
+        // 再生位置だけが進んで無音になるのはこれが原因になる。
+        val player = ExoPlayer.Builder(this)
+            .setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(C.USAGE_MEDIA)
+                    .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
+                    .build(),
+                /* handleAudioFocus= */ true,
+            )
+            // 再生機器が外れたときは鳴らしっぱなしにしない
+            .setHandleAudioBecomingNoisy(true)
+            .build()
+        player.addListener(object : Player.Listener {
+            override fun onPlayerError(error: PlaybackException) {
+                Log.e(TAG, "再生に失敗した: ${error.errorCodeName}", error)
+            }
+        })
         mediaSession = MediaLibrarySession.Builder(this, player, LibraryCallback())
             .build()
     }
@@ -138,6 +160,7 @@ class AudioLibraryService : MediaLibraryService() {
     }
 
     companion object {
+        private const val TAG = "AudioBrowserService"
         private const val ROOT_ID = "root"
         private const val EMPTY_ID = "empty"
         private const val FOLDER_PREFIX = "folder:"
