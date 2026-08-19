@@ -41,8 +41,9 @@ class MainActivity : AppCompatActivity() {
             orientation = LinearLayout.VERTICAL
             setPadding(48, 64, 48, 48)
         }
+        val version = packageManager.getPackageInfo(packageName, 0).versionName
         root.addView(TextView(this).apply {
-            text = "車内音声ブラウザ"
+            text = "車内音声ブラウザ　v$version"
             textSize = 24f
             gravity = Gravity.START
         })
