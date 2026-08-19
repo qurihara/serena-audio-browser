@@ -193,7 +193,7 @@ class MainActivity : AppCompatActivity() {
             browser.prepare()
             browser.play()
         }
-        Thread.sleep(3000)
+        Thread.sleep(5000)
         return onMainThread {
             val state = when (browser.playbackState) {
                 androidx.media3.common.Player.STATE_READY -> "再生できる状態"
@@ -202,10 +202,21 @@ class MainActivity : AppCompatActivity() {
                 else -> "止まっている"
             }
             val sounding = browser.isPlaying
+            val wants = browser.playWhenReady
+            // 再生が抑えられている理由。音声の焦点を取れないときはここに出る。
+            val suppression = when (browser.playbackSuppressionReason) {
+                androidx.media3.common.Player.PLAYBACK_SUPPRESSION_REASON_NONE -> null
+                androidx.media3.common.Player.PLAYBACK_SUPPRESSION_REASON_TRANSIENT_AUDIO_FOCUS_LOSS ->
+                    "他のアプリに音声の権利を取られている"
+                else -> "いまの音の経路では鳴らせないと判断されている"
+            }
             browser.stop()
             buildString {
                 append("試し再生: 「${track.mediaMetadata.title}」は$state。")
                 append(if (sounding) "再生は動いている。\n" else "再生が動いていない。\n")
+                append("　鳴らす意思: ${if (wants) "あり" else "なし"}\n")
+                if (suppression != null) append("　抑えられている理由: $suppression\n")
+                append("\n")
                 append(audioRouteReport())
             }
         }
